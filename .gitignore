@@ -1,0 +1,18 @@
+# env
+.env
+
+# BUILD MAVEN
+**/target/
+
+# ECLIPSE / IDEs
+.metadata/
+**/.classpath
+**/.project
+**/.settings/
+**/.idea/
+*.iml
+
+# SO / logs
+**/.DS_Store
+Thumbs.db
+*.log
