@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentinel-config
+  namespace: sentinelstream
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  MONGO_DATABASE: "sentinelstream"
+  FRAUD_ENGINE_PORT: "8080"
+  SIMULATOR_PORT: "8081"
