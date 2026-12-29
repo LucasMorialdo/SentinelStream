@@ -26,7 +26,7 @@ import com.lucasmorialdo.sentinelstream.fraud_engine.dto.ResumoEstatisticasRespo
 import com.lucasmorialdo.sentinelstream.fraud_engine.repository.AlertaFraudeRepository;
 import com.lucasmorialdo.sentinelstream.fraud_engine.repository.TransacaoAuditRepository;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.kafka.listener.auto-startup=false")
 public class EstatisticaServiceIntegrationTest {
 	
 	@Autowired

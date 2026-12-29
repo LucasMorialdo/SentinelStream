@@ -34,7 +34,7 @@ import com.lucasmorialdo.sentinelstream.fraud_engine.domain.payload.PayloadBolet
 import com.lucasmorialdo.sentinelstream.fraud_engine.domain.payload.PayloadCartao;
 import com.lucasmorialdo.sentinelstream.fraud_engine.domain.payload.PayloadPix;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.kafka.listener.auto-startup=false")
 public class TransacaoAuditRepositoryTest {
 	
 	@Autowired

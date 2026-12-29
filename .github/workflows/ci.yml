@@ -1,0 +1,63 @@
+name: CI - SentinelStream
+
+on:
+    push:
+        branches: [ main ]
+    pull_request:
+        branches: [ main ]
+
+jobs:
+    fraud-engine:
+        runs-on: ubuntu-latest
+
+        services:
+            mongodb:
+                image: mongo:8
+                env:
+                    MONGO_INITDB_ROOT_USERNAME: sentinel_ci
+                    MONGO_INITDB_ROOT_PASSWORD: sentinel_ci_password
+                    MONGO_INITDB_DATABASE: sentinelstream_test
+                ports:
+                    - 27017:27017
+                options: >-
+                    --health-cmd="mongosh --quiet --eval \"db.adminCommand('ping').ok\""
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=5
+        
+        steps:
+            - name: Checkout do repositorio
+              uses: actions/checkout@v4
+            - name: Configurar java 25 (Temurin)
+              uses: actions/setup-java@v4
+              with:
+                distribution: temurin
+                java-version: 25
+                cache: maven
+                cache-dependency-path: "**/pom.xml"
+            - name: Build e testes do fraud-engine
+              working-directory: fraud-engine
+              env:
+                MONGO_INITDB_ROOT_USERNAME: sentinel_ci
+                MONGO_INITDB_ROOT_PASSWORD: sentinel_ci_password
+                MONGO_DATABASE: sentinelstream_test
+                MONGO_PORT: 27017
+              run: sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw verify -B
+    
+    simulator:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout do repositorio
+              uses: actions/checkout@v4
+            - name: Configurar Java 25 (Temurin)
+              uses: actions/setup-java@v4
+              with:
+                distribution: temurin
+                java-version: 25
+                cache: maven
+                cache-dependency-path: "**/pom.xml"
+            
+            - name: Build e testes do simulator
+              working-directory: simulator
+              run: sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw verify -B
