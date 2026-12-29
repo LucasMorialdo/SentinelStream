@@ -1,0 +1,72 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: sentinelstream_alerts
+    folder: SentinelStream_alerts
+    interval: 30s
+    rules:
+      - uid: sentinel_dlt_mensagens_alert
+        title: Mensagens na DLT (SentinelStream)
+        condition: C
+        data: 
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: sum(increase(sentinel_dlt_mensagens_total[5m])) or vector(0)
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange: 
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+              - evaluator:
+                  params:
+                    - 0
+                  type: gt
+                operator: 
+                  type: and
+                query:
+                  params:
+                    - C
+                reducer:
+                  params: []
+                  type: last
+                type: query
+              datasource: 
+                  type: __expr__
+                  uid: __expr__
+              expression: B
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: Mensagem encaminhada para a DLT do SentinelStream
+          description: Uma ou mais transacoes falharam no fraud-engine e foram enviadas para transacoes.recebidas.dlt nos ultimos 5 minutos.
+        labels:
+          severity: critical
+
+            

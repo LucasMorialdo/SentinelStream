@@ -38,6 +38,7 @@ import com.lucasmorialdo.sentinelstream.fraud_engine.domain.payload.PayloadCarta
 import com.lucasmorialdo.sentinelstream.fraud_engine.domain.payload.PayloadPix;
 import com.lucasmorialdo.sentinelstream.fraud_engine.engine.AvaliadorFraudeService;
 import com.lucasmorialdo.sentinelstream.fraud_engine.engine.ResultadoAvaliacao;
+import com.lucasmorialdo.sentinelstream.fraud_engine.metrics.SentinelMetrics;
 import com.lucasmorialdo.sentinelstream.fraud_engine.repository.AlertaFraudeRepository;
 import com.lucasmorialdo.sentinelstream.fraud_engine.repository.TransacaoAuditRepository;
 
@@ -54,6 +55,8 @@ public class ProcessadorTransacaoServiceTest {
 	private AvaliadorFraudeService avfService;
 	@Mock
 	private KafkaTemplate<String, String> kafkaTemplate;
+	@Mock
+	private SentinelMetrics metrics;
 	
 	private JsonMapper jsonMapper = JsonMapper.builder().build();
 	
@@ -106,7 +109,7 @@ public class ProcessadorTransacaoServiceTest {
 	
 	@BeforeEach
 	void setUp() {
-		service = new ProcessadorTransacaoService(taRepository, afRepository, avfService, kafkaTemplate, jsonMapper);
+		service = new ProcessadorTransacaoService(taRepository, afRepository, avfService, kafkaTemplate, jsonMapper, metrics);
 	}
 
 	@Test
@@ -125,6 +128,8 @@ public class ProcessadorTransacaoServiceTest {
 		verify(taRepository).save(any(TransacaoAudit.class));
 		verify(afRepository).save(any(AlertaFraude.class));
 		verify(kafkaTemplate).send(eq("transacoes.suspeitas"), eq("conta-1"), anyString());
+		
+		verify(metrics).registrarTransacaoProcessada(evento.meioPagamento(), resultadoSuspeito.decisao());
 		
 	}
 	
@@ -182,6 +187,8 @@ public class ProcessadorTransacaoServiceTest {
 		
 		verify(taRepository).save(any(TransacaoAudit.class));
 		verifyNoInteractions(afRepository, kafkaTemplate);
+		
+		verify(metrics).registrarTransacaoProcessada(evento.meioPagamento(), resultado.decisao());
 		
 	}
 
