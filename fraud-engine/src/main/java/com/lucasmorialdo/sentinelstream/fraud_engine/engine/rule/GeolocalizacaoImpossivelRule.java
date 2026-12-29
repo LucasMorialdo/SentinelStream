@@ -1,7 +1,6 @@
 package com.lucasmorialdo.sentinelstream.fraud_engine.engine.rule;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Component;
