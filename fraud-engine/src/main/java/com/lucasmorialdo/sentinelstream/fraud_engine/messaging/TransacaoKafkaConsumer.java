@@ -28,7 +28,7 @@ public class TransacaoKafkaConsumer {
 	@KafkaListener(topics = "transacoes.recebidas", groupId = "${spring.kafka.consumer.group-id}")
 	public void consumir(ConsumerRecord<String, String> record) {
 		
-		log.info("Recebida mensage | particao = {} | offset={} | chave={}", record.partition(), record.offset(), record.key());
+		log.info("Recebida mensagem | particao = {} | offset={} | chave={}", record.partition(), record.offset(), record.key());
 
 		TransacaoEvento evento = jsonMapper.readValue(record.value(), TransacaoEvento.class);
 		
